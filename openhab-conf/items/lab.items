@@ -1,0 +1,16 @@
+// Uebungskonfiguration fuer das Sicherheitslabor.
+// Virtuelle Items (unbound) - sie verhalten sich ueber die REST-API wie echte
+// Geraete, schalten aber nur Variablen im Speicher. Alle Namen beginnen mit LAB_.
+
+Group    gLAB_Aktoren        "Aktoren"
+Switch   LAB_Licht_Flur      "Licht Flur"            (gLAB_Aktoren)
+Rollershutter LAB_Rollladen_Wohnen "Rollladen Wohnen" (gLAB_Aktoren)
+Switch   LAB_Alarm           "Alarmanlage"          (gLAB_Aktoren)
+
+Contact  LAB_Fenster_Buero   "Fenster Buero"
+Switch   LAB_Bewegung_Flur   "Bewegung Flur"
+Switch   LAB_Rauch_Kueche    "Rauchmelder Kueche"
+Number:Temperature LAB_Temp_Server "Serverraum [%.1f %unit%]" { unit="°C" }
+
+Switch   LAB_Trigger         "Demo-Ausloeser"
+String   LAB_Meldung         "Letzte Meldung [%s]"

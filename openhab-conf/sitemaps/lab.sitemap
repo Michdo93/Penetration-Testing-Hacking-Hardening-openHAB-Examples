@@ -1,0 +1,15 @@
+sitemap lab label="Sicherheitslabor" {
+    Frame label="Aktoren" {
+        Switch item=LAB_Licht_Flur
+        Rollershutter item=LAB_Rollladen_Wohnen
+        Switch item=LAB_Alarm
+    }
+    Frame label="Sensoren" {
+        Text item=LAB_Fenster_Buero
+        Text item=LAB_Temp_Server
+        Switch item=LAB_Rauch_Kueche
+    }
+    Frame label="Status" {
+        Text item=LAB_Meldung
+    }
+}
