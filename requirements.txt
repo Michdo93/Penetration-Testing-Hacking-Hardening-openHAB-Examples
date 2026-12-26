@@ -1,0 +1,4 @@
+# Nur veroeffentlichte Bibliotheken.
+python-openhab-rest-client>=1.0
+paho-mqtt>=1.6
+requests>=2.28

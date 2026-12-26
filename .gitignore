@@ -1,0 +1,16 @@
+# Zugangsdaten und lokale Umgebung
+.env
+openhab.env
+ohenv.sh
+*.token
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Laeufe und Berichte (nur lokal)
+*.log
+ausgaben/
+berichte/
+ergebnisse/
