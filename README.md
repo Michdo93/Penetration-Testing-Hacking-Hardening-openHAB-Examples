@@ -4,10 +4,10 @@ Begleitmaterial zum Buch **„Penetration Testing, Hacking & Hardening openHAB �
 Angriffsflächen erkennen, Szenarien verstehen und Smart-Home-Installationen
 härten"** von Michael Christian Dörflinger.
 
-Es enthält die Übungskonfiguration (Items, Regeln, Sitemap), die Netz-Konfigurationen
-(Mosquitto, nginx, Karaf) in einer verwundbaren und einer gehärteten Fassung sowie
-die Python-Prüfskripte, mit denen die sechs Szenarien aus Teil III des Buchs im Labor
-protokolliert wurden.
+Es enthält die Übungskonfiguration (Items, Things, Regeln, Sitemap), die
+Netz-Konfigurationen (Mosquitto, nginx, Karaf) in einer verwundbaren und einer
+gehärteten Fassung sowie die Python-Prüfskripte, mit denen die sechs Szenarien aus
+Teil III des Buchs im Labor protokolliert wurden.
 
 > ⚠️ **Nur im autorisierten, isolierten Labor verwenden (Authorized Testing Only).**
 > Alle Skripte und Konfigurationen gehören ausschließlich in ein eigenes, vom
@@ -20,7 +20,8 @@ protokolliert wurden.
 
 - openHAB 5 im isolierten Labor (zwei Instanzen: verwundbar und gehärtet; siehe Buch,
   Kapitel „Das isolierte Sicherheitslabor")
-- Ein Mosquitto-MQTT-Broker im Labor
+- Ein Mosquitto-MQTT-Broker im Labor (verwundbar: anonym auf 1883; gehärtet: TLS+Auth
+  auf 8883) sowie das MQTT-Binding in openHAB
 - Python 3.10+ auf der Angreifer-Station (Kali, Parrot oder ein beliebiges Linux)
 - Die Standardwerkzeuge aus dem Buch: `nmap`, `curl`, `ss`, `mosquitto_pub`/`mosquitto_sub`
 
@@ -44,6 +45,7 @@ OH_URL_VULN=http://10.42.0.10:8080     # verwundbares openHAB
 OH_URL_HARD=https://10.42.0.11         # gehärtetes openHAB (hinter Reverse Proxy)
 OH_TOKEN=oh.labor.xxxxxxxxxxxxxxxxxxxx  # API-Token (nur fürs Labor)
 MQTT_HOST=10.42.0.10
+MQTT_PORT=1883
 LAB_BESTAETIGT=nein                     # auf "ja" setzen, um die Laborschranke zu loesen
 ```
 
@@ -54,19 +56,27 @@ ein eigenes Laborsystem ist (`LAB_BESTAETIGT=ja` oder interaktive Rückfrage).
 
 | Szenario (Buch, Teil III) | Skript | Konfiguration |
 | --- | --- | --- |
-| Erkundung (Teil II)            | `skripte/recon.py`                        | — |
-| A Zustandsmanipulation         | `skripte/szenario_a_zustandsmanipulation.py` | `openhab-conf/` |
-| B Sensor-Spoofing              | `skripte/szenario_b_spoofing.py`          | `openhab-conf/rules/rauchalarm.js` |
-| C Fake-Gerät / State-Flooding  | `skripte/szenario_c_last_messung.py`      | `openhab-conf/` |
-| D Von der Regel zum Host       | `skripte/szenario_d_regel_kontext.py`     | `openhab-conf/rules/demo_kontext.js` |
-| E Unsicherer Fernzugriff       | `netz/nginx-openhab-*.conf`               | — |
-| F Offener MCP-Server           | `skripte/recon.py` (Portprüfung)          | — |
-| Monitoring (Teil IV)           | `skripte/monitoring_flooding_detektor.py` | — |
+| Erkundung (Teil II)            | `skripte/recon.py`                            | — |
+| A Zustandsmanipulation         | `skripte/szenario_a_zustandsmanipulation.py`  | `openhab-conf/` |
+| B Sensor-Spoofing (einfach)    | `skripte/szenario_b_spoofing.py`              | `openhab-conf/rules/rauchalarm.js` |
+| B Gerät fälschen (vertieft)    | `skripte/szenario_b_fake_device.py`           | `openhab-conf/things/lab.things` |
+| C State-Flooding (Messung)     | `skripte/szenario_c_last_messung.py`          | `openhab-conf/` |
+| C Fake-Gerät als Lastquelle    | `skripte/szenario_c_fake_device_flooding.py`  | `openhab-conf/things/lab.things` |
+| D Von der Regel zum Host       | `skripte/szenario_d_regel_kontext.py`         | `openhab-conf/rules/demo_kontext.js` |
+| E Unsicherer Fernzugriff       | `netz/nginx-openhab-*.conf`                   | — |
+| F Offener MCP-Server           | `skripte/recon.py` (Portprüfung)              | — |
+| Monitoring (Teil IV)           | `skripte/monitoring_flooding_detektor.py`     | — |
+
+Gemeinsam genutzt: `skripte/_lab.py` (Banner, Laborschranke, `.env`-Laden) und
+`skripte/fakedevice.py` (ein wiederverwendbares Fake-Gerät: Homie-Selbstanmeldung
+und Veröffentlichen auf den echten Geräte-Topics).
 
 ### openhab-conf/
 Die Übungskonfiguration, die beiden openHAB-Instanzen gemeinsam zugrunde liegt:
-`items/lab.items`, die Regeln in `rules/` (inkl. der gehärteten Fassung mit
-Plausibilitätsprüfung) und `sitemaps/lab.sitemap`. Alle Bezeichner beginnen mit `LAB_`.
+`items/lab.items` (Aktoren virtuell, Sensoren in der verwundbaren Fassung über MQTT
+angebunden), `things/lab.things` (die MQTT-Anbindung der Sensoren — genau die Topics,
+die ein Fake-Gerät übernimmt), die Regeln in `rules/` (inkl. der gehärteten Fassung
+mit Plausibilitätsprüfung) und `sitemaps/lab.sitemap`. Alle Bezeichner beginnen mit `LAB_`.
 
 ### netz/
 Die Netz-Konfigurationen jeweils in verwundbarer und gehärteter Fassung: Mosquitto,
@@ -75,9 +85,10 @@ der nginx-Reverse-Proxy vor openHAB und die auf localhost gebundene Karaf-Konsol
 ### skripte/
 Die Python-Prüfskripte. Sie verwenden ausschließlich veröffentlichte Bibliotheken
 (`python-openhab-rest-client`, `paho-mqtt`, `requests`) und die im Buch genannten
-Standardwerkzeuge. Sie sind bewusst schlicht gehalten: Sie machen einen Mechanismus
-sichtbar und protokollieren ihn — sie sind keine einsatzfertigen Angriffswerkzeuge
-gegen fremde Systeme.
+Standardwerkzeuge. Sie sind bewusst auf das Sichtbarmachen eines Mechanismus
+beschränkt — gedeckelt (Szenario C) und auf das eigene Labor bezogen (Ziel nur aus
+`.env`, Laborschranke) — und sind keine einsatzfertigen Angriffswerkzeuge gegen
+fremde Systeme.
 
 ## Zum Buch
 
