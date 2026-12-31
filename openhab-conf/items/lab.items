@@ -1,16 +1,24 @@
 // Uebungskonfiguration fuer das Sicherheitslabor.
-// Virtuelle Items (unbound) - sie verhalten sich ueber die REST-API wie echte
-// Geraete, schalten aber nur Variablen im Speicher. Alle Namen beginnen mit LAB_.
+//
+// Aktoren und Hilfs-Items sind virtuell (unbound) - sie schalten nur Variablen im
+// Speicher, nie echte Hardware. Die SENSOREN dagegen sind in der verwundbaren Fassung
+// ueber MQTT angebunden (siehe things/lab.things), damit die Szenarien B und C real
+// ueber den offenen Broker laufen. Alle Namen beginnen mit LAB_.
 
 Group    gLAB_Aktoren        "Aktoren"
 Switch   LAB_Licht_Flur      "Licht Flur"            (gLAB_Aktoren)
 Rollershutter LAB_Rollladen_Wohnen "Rollladen Wohnen" (gLAB_Aktoren)
 Switch   LAB_Alarm           "Alarmanlage"          (gLAB_Aktoren)
 
-Contact  LAB_Fenster_Buero   "Fenster Buero"
-Switch   LAB_Bewegung_Flur   "Bewegung Flur"
+// Sensoren - verwundbare Fassung: ueber den offenen MQTT-Broker gespeist.
 Switch   LAB_Rauch_Kueche    "Rauchmelder Kueche"
-Number:Temperature LAB_Temp_Server "Serverraum [%.1f %unit%]" { unit="°C" }
+    { channel="mqtt:topic:labor:rauchmelder:rauch" }
+Number:Temperature LAB_Temp_Server "Serverraum [%.1f %unit%]"
+    { unit="°C", channel="mqtt:topic:labor:serverklima:temperatur" }
+Contact  LAB_Fenster_Buero   "Fenster Buero"
+    { channel="mqtt:topic:labor:fensterkontakt:fenster" }
+
+Switch   LAB_Bewegung_Flur   "Bewegung Flur"
 
 Switch   LAB_Trigger         "Demo-Ausloeser"
 String   LAB_Meldung         "Letzte Meldung [%s]"

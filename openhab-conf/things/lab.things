@@ -1,0 +1,33 @@
+// MQTT-Anbindung der Uebungsgeraete - VERWUNDBARE Fassung.
+//
+// Zeigt, auf welchen Topics die "echten" Geraete sprechen. Genau diese Topics gibt
+// das Fake-Geraet in Szenario B und C aus (siehe skripte/szenario_b_fake_device.py
+// und skripte/szenario_c_fake_device_flooding.py). Der Broker verlangt hier weder
+// Authentifizierung noch TLS (secure=false, anonymer Zugriff) - daher kann jeder im
+// Netz diese Topics bespielen und so die Identitaet eines Geraets uebernehmen.
+//
+// Die Items aus items/lab.items werden ueber "Channel"-Links an diese Kanaele
+// gebunden, z. B.:
+//   Switch LAB_Rauch_Kueche { channel="mqtt:topic:labor:rauchmelder:rauch" }
+// In der gehaerteten Fassung lauscht der Broker auf 8883 mit TLS, Auth und ACLs je
+// client-id (siehe netz/mosquitto-gehaertet.conf); dann greift diese Bridge nicht mehr
+// anonym, und ein Fake-Geraet kann sich nicht mehr anmelden.
+
+Bridge mqtt:broker:labor [ host="10.42.0.10", port=1883, secure=false ] {
+
+    Thing topic rauchmelder "Rauchmelder Kueche" {
+        Channels:
+            Type switch : rauch [ stateTopic="smarthome/kueche/rauch", on="ON", off="OFF" ]
+    }
+
+    Thing topic serverklima "Serverraum" {
+        Channels:
+            Type number : temperatur [ stateTopic="smarthome/serverraum/temperatur" ]
+    }
+
+    Thing topic fensterkontakt "Fenster Buero" {
+        Channels:
+            Type contact : fenster [ stateTopic="smarthome/buero/fenster",
+                                     on="OPEN", off="CLOSED" ]
+    }
+}
