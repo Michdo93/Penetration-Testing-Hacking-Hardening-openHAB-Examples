@@ -63,8 +63,8 @@ ein eigenes Laborsystem ist (`LAB_BESTAETIGT=ja` oder interaktive Rückfrage).
 | C State-Flooding (Messung)     | `skripte/szenario_c_last_messung.py`          | `openhab-conf/` |
 | C Fake-Gerät als Lastquelle    | `skripte/szenario_c_fake_device_flooding.py`  | `openhab-conf/things/lab.things` |
 | D Von der Regel zum Host       | `skripte/szenario_d_regel_kontext.py`         | `openhab-conf/rules/demo_kontext.js` |
-| E Unsicherer Fernzugriff       | `netz/nginx-openhab-*.conf`                   | — |
-| F Offener MCP-Server           | `skripte/recon.py` (Portprüfung)              | — |
+| E Unsicherer Fernzugriff       | `skripte/szenario_e_fernzugriff.py`           | `netz/nginx-openhab-*.conf` |
+| F Offener MCP-Server           | `skripte/szenario_f_offener_mcp.py`           | `netz/` (stdio/127.0.0.1) |
 | Monitoring (Teil IV)           | `skripte/monitoring_flooding_detektor.py`     | — |
 
 Gemeinsam genutzt: `skripte/_lab.py` (Banner, Laborschranke, `.env`-Laden) und
@@ -86,9 +86,9 @@ der nginx-Reverse-Proxy vor openHAB und die auf localhost gebundene Karaf-Konsol
 Die Python-Prüfskripte. Sie verwenden ausschließlich veröffentlichte Bibliotheken
 (`python-openhab-rest-client`, `paho-mqtt`, `requests`) und die im Buch genannten
 Standardwerkzeuge. Sie sind bewusst auf das Sichtbarmachen eines Mechanismus
-beschränkt — gedeckelt (Szenario C) und auf das eigene Labor bezogen (Ziel nur aus
-`.env`, Laborschranke) — und sind keine einsatzfertigen Angriffswerkzeuge gegen
-fremde Systeme.
+beschränkt — gedeckelt (Szenario C), lesend (Szenario F) und auf das eigene Labor
+bezogen (Ziel nur aus `.env`, Laborschranke) — und sind keine einsatzfertigen
+Angriffswerkzeuge gegen fremde Systeme.
 
 ## Zum Buch
 
